@@ -1,16 +1,17 @@
-# Don't Remove Credit @VJ_Botz
-# Subscribe YouTube Channel For Amazing Bot @Tech_VJ
-# Ask Doubt on telegram @KingVJ01
+FROM python:3.11-slim
 
-FROM python:3.10.8-slim-buster
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1
 
-RUN apt update && apt upgrade -y
-RUN apt install git -y
-COPY requirements.txt /requirements.txt
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl git procps \
+    && rm -rf /var/lib/apt/lists/*
 
-RUN cd /
-RUN pip3 install -U pip && pip3 install -U -r requirements.txt
-RUN mkdir /VJ-Video-Player
-WORKDIR /VJ-Video-Player
-COPY . /VJ-Video-Player
-CMD ["python", "bot.py"]
+COPY testing.txt .
+RUN pip install --no-cache-dir -r testing.txt
+
+COPY . .
+
+EXPOSE 8000
+
+CMD ["python3", "hub_agent.py", "--exec", "python3 test.py"]
